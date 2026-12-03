@@ -195,3 +195,102 @@ void saveReportToFile(string filename, string category[], string names[], double
 
 }
 
+int main () {
+
+    const int MAX_ITEMS = 100;
+    string category[MAX_ITEMS];
+    string names[MAX_ITEMS];
+    double price[MAX_ITEMS];
+    int quantity[MAX_ITEMS];
+
+    int itemCount = readDataFromFile("uzsakymas.txt", category, names, price, quantity);
+
+    if (itemCount == -1) {
+        return 1;
+    }
+
+    int choice;
+
+    do {
+        cout << "\n MENIU \n";
+        cout << "1. Perziureti visas uzsakymo prekes" << endl;
+        cout << "2. Perziureti pasirinktos kategorijos prekes" << endl;
+        cout << "3. Perziureti viso uzsakymo sumas" << endl;
+        cout << "4. Perziureti sumas pagal kategorijas" << endl;
+        cout << "5. Parodyti visa uzsakymo ataskaita" << endl;
+        cout << "6. Issaugoti visa ataskaita i faila" << endl;
+        cout << "7. Iseiti" << endl;
+        cin >> choice;
+
+        switch(choice) {
+            case 1: {
+                cout << "VISOS PREKES" << endl;
+                for (int i = 0; i < itemCount; i++) {
+                    cout << category[i] << " | " << names[i] << " | "
+                    << price[i] << " Eur | " << quantity[i] << " vnt." << endl;
+                }
+                break;
+            }
+            case 2: {
+                string searchCategory;
+                cout << "Iveskite kategorija (Dviraciai, Dalys, Aksesuarai):";
+                cin >> searchCategory;
+
+                if (searchCategory != "Dviraciai" && searchCategory != "Dalys" && searchCategory != "Aksesuarai") {
+                    cout << "Neteisinga kategorija";
+                } else {
+                    bool found = false;
+                    for (int i = 0; i < itemCount; i++) {
+                        if (category[i] == searchCategory) {
+                            cout << names[i] << " | " << price[i] << " Eur | " << quantity[i] << " vnt." << endl;
+                            found = true;
+                        }
+                    }
+                    if (!found) cout << "Sioje kategorijoje prekiu nera." << endl;
+
+                    cout << "Kategorijos moketina suma: " << calculateCategoryTotal(category, price, quantity, itemCount, searchCategory) << " Eur";
+                }
+                break;
+            }
+            case 3: {
+                double totalBeforeDiscount = 0.0, totalDiscount = 0.0, totalFinal = 0.0;
+                for (int i = 0; i < itemCount; i++) {
+                    double lineSum = calculateLineTotal(price[i], quantity[i]);
+                    double discount = calculateDiscount(lineSum, quantity[i]);
+                    totalBeforeDiscount += lineSum;
+                    totalDiscount += discount;
+                    totalFinal += (lineSum - discount);
+                }
+                cout << fixed << setprecision(2);
+                cout << "Suma pries nuolaida: " << totalBeforeDiscount << " Eur" << endl;
+                cout << "Nuolaida:            " << totalDiscount << " Eur" << endl;
+                cout << "Galutine sumai:       " << totalFinal << " Eur" << endl;
+                break;
+            }
+            case 4: {
+                cout << fixed << setprecision(2);
+                cout << "Dviraciai:     " << calculateCategoryTotal(category, price, quantity, itemCount, "Dviraciai") << " Eur";
+                cout << "Aksesuarai:    " << calculateCategoryTotal(category, price, quantity, itemCount, "Aksesuarai") << " Eur";
+                cout << "Dalys:         " << calculateCategoryTotal(category, price, quantity, itemCount, "Dalys") << " Eur";
+                break;
+            }
+            case 5: {
+                printReportConsole(category, names, price, quantity, itemCount);
+                break;
+            }
+            case 6: {
+                saveReportToFile("ataskaita.txt", category, names, price, quantity, itemCount);
+                break;
+            }
+            case 7: {
+                cout << "Programos pabaiga";
+                break;
+            }
+            default:
+                cout << "Neteisingas pasirinkimas! Bandykite dar karta.";
+                break;
+        }
+    } while (choice != 7);
+
+    return 0;
+}
